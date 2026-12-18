@@ -1,0 +1,16 @@
+[package]
+name = "chaos_gta_sa"
+description = "Chaos Mod de GTA San Andreas: el chat vota efectos (standalone)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "ChaosGTASA"
+path = "src/main.rs"
+
+[dependencies]
+chaos_core = { path = "../core" }
+
+[build-dependencies]
+embed-resource = "3"
