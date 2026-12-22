@@ -73,7 +73,7 @@ pub fn default_settings(game: Game) -> Value {
         "severity_seconds": { "suave": 60, "normal": 45, "fuerte": 30, "extremo": 20 },
         "effect_overrides": {}, "disabled_effects": null, "no_repeat_rounds": 4, "vote_mode": "most", "meta_chance": 15, "meta_disabled": [],
         "events": { "enabled": true, "gap": 8, "types": types },
-        "vote_source": "app", "game_voting": true,
+        "vote_source": "app", "game_voting": true, "check_updates": true,
         "channels": { "kick": "", "tiktok": "", "twitch": "", "youtube": "" },
         "platforms": { "kick": true, "tiktok": true, "twitch": true, "youtube": true },
         "rapid_fire_reward": "Rapid Fire", "rapid_fire_seconds": 15, "mod_config_path": "", "game_dir": ""
@@ -174,6 +174,48 @@ pub fn modifier_name(modifier: &str) -> &'static str {
 pub fn guess_category(id: &str, name: &str) -> String {
     let text = format!("{id} {name}").to_lowercase();
     CATEGORY_RULES.iter().find(|(_, keywords)| keywords.iter().any(|k| text.contains(k))).map_or("Varios", |(category, _)| category).to_string()
+}
+
+/// La fuente de GTA SA no entiende UTF-8 (los acentos salen rotos): pasa a ASCII.
+/// La ñ se escribe «ni». «~» se saca porque el juego lo lee como código de color.
+pub fn game_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            'á' | 'à' | 'â' | 'ä' | 'ã' => out.push('a'),
+            'é' | 'è' | 'ê' | 'ë' => out.push('e'),
+            'í' | 'ì' | 'î' | 'ï' => out.push('i'),
+            'ó' | 'ò' | 'ô' | 'ö' | 'õ' => out.push('o'),
+            'ú' | 'ù' | 'û' | 'ü' => out.push('u'),
+            'Á' | 'À' | 'Â' | 'Ä' | 'Ã' => out.push('A'),
+            'É' | 'È' | 'Ê' | 'Ë' => out.push('E'),
+            'Í' | 'Ì' | 'Î' | 'Ï' => out.push('I'),
+            'Ó' | 'Ò' | 'Ô' | 'Ö' | 'Õ' => out.push('O'),
+            'Ú' | 'Ù' | 'Û' | 'Ü' => out.push('U'),
+            'ñ' => out.push_str("ni"),
+            'Ñ' => out.push_str("Ni"),
+            'ç' => out.push('c'),
+            'Ç' => out.push('C'),
+            '·' | '–' | '—' | '~' => out.push('-'),
+            '«' | '»' | '“' | '”' => out.push('"'),
+            '‘' | '’' => out.push('\''),
+            '…' => out.push_str("..."),
+            ' '..='}' => out.push(c),
+            c if c.is_whitespace() => out.push(' '),
+            // ¡, ¿, emojis y otros alfabetos: la fuente no los tiene
+            _ => {}
+        }
+    }
+    out
+}
+
+fn game_strings(value: &mut Value) {
+    match value {
+        Value::String(text) => *text = game_text(text),
+        Value::Array(list) => list.iter_mut().for_each(game_strings),
+        Value::Object(map) => map.values_mut().for_each(game_strings),
+        _ => {}
+    }
 }
 
 /// «1», «#2» u «opción 3» -> índice 0..2.
@@ -366,8 +408,11 @@ impl Chaos {
         self.logs.push((ok, line.into()));
     }
 
-    fn send(&mut self, payload: Value) {
+    fn send(&mut self, mut payload: Value) {
         if self.connected {
+            if self.game == Game::Sa {
+                game_strings(&mut payload);
+            }
             self.outgoing.push(payload);
         }
     }
@@ -529,6 +574,11 @@ impl Chaos {
         if self.app_connects() {
             // Que el mod deje de dibujar la barra y la votación
             self.send(json!({ "type": "idle" }));
+        } else {
+            // El mod de SA deja dibujada la última votación: se borra mandándola vacía
+            let empty = ["", "", ""];
+            self.send(json!({ "type": "votes", "data": { "effects": empty, "effectIDs": empty, "votes": [0, 0, 0], "pickedChoice": -1, "countKick": false } }));
+            self.send(json!({ "type": "time", "data": { "remaining": 0, "cooldown": 1, "mode": "", "rapidFire": false } }));
         }
         self.link.push(LinkOrder::Stop);
         self.connected = false;
@@ -622,9 +672,18 @@ impl Chaos {
         };
         let show = self.settings["game_voting"].as_bool().unwrap_or(true);
         // Sin descripción el mod no dibuja la opción: así se apaga la votación en el juego
-        let names: Vec<String> = self.options.iter().enumerate().map(|(i, e)| if show { format!("{}. {}", i + 1, e.name) } else { String::new() }).collect();
-        let ids: Vec<&str> = self.options.iter().map(|e| e.id.as_str()).collect();
-        let data = json!({ "effects": names, "effectIDs": ids, "votes": votes, "pickedChoice": picked });
+        let mut names: Vec<String> = self.options.iter().enumerate().map(|(i, e)| if show { format!("{}. {}", i + 1, e.name) } else { String::new() }).collect();
+        let mut ids: Vec<&str> = self.options.iter().map(|e| e.id.as_str()).collect();
+        if self.game == Game::Sa {
+            // El mod de SA lee siempre tres opciones; con menos efectos habilitados van vacías
+            names.resize(3, String::new());
+            ids.resize(3, "");
+        }
+        let mut data = json!({ "effects": names, "effectIDs": ids, "votes": votes, "pickedChoice": picked });
+        if self.game == Game::Sa {
+            // Sin esto el mod suma los votos de Kick que cuenta él a los de la app
+            data["countKick"] = json!(self.vote_source() == "mod");
+        }
         self.send(json!({ "type": "votes", "data": data }));
     }
 
@@ -945,6 +1004,11 @@ impl Chaos {
         self.changed = true;
     }
 
+    /// Alguien intentó conectarse al puerto y no se lo dejó.
+    pub fn link_rejected(&mut self, reason: String) {
+        self.log(false, reason);
+    }
+
     /// Se conectó o se desconectó el juego.
     pub fn on_connection(&mut self, connected: bool) {
         self.connected = connected;
@@ -967,6 +1031,7 @@ pub mod link {
     use std::time::Duration;
     use tokio::net::{TcpListener, TcpStream};
     use tokio::sync::mpsc::UnboundedReceiver;
+    use tokio::task::JoinSet;
     use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
     use tokio_tungstenite::tungstenite::http::StatusCode;
     use tokio_tungstenite::tungstenite::Message;
@@ -979,21 +1044,45 @@ pub mod link {
         Connected(bool),
         Message(Value),
         Failed(String),
+        /// Se rechazó una conexión al puerto de la app (una página web, o un handshake roto).
+        Rejected(String),
     }
 
     fn parse(text: &str) -> Option<LinkEvent> {
         serde_json::from_str::<Value>(text).ok().filter(Value::is_object).map(LinkEvent::Message)
     }
 
-    /// El mod del juego no manda Origin: si lo trae, es una página web intentando colarse.
+    /// Un handshake que no termina no puede dejar colgada la app.
+    const HANDSHAKE: Duration = Duration::from_secs(5);
+
+    /// El mod usa IXWebSocket, que siempre manda `Origin: ws://<servidor>:<puerto>`. Un navegador
+    /// manda `http(s)://…` o `null`, así que las páginas web quedan afuera.
+    fn allowed_origin(origin: &str, port: u16) -> bool {
+        origin == format!("ws://localhost:{port}") || origin == format!("ws://127.0.0.1:{port}")
+    }
+
+    /// Acepta la conexión, o dice por qué no.
     #[allow(clippy::result_large_err)]
-    fn reject_web_pages(request: &Request, response: Response) -> Result<Response, ErrorResponse> {
-        if request.headers().contains_key("origin") {
-            let mut denied = ErrorResponse::new(None);
-            *denied.status_mut() = StatusCode::FORBIDDEN;
-            return Err(denied);
+    async fn accept(stream: TcpStream, port: u16) -> Result<WebSocketStream<TcpStream>, String> {
+        let mut refused = None;
+        let check = |request: &Request, response: Response| -> Result<Response, ErrorResponse> {
+            match request.headers().get("origin") {
+                Some(origin) if !origin.to_str().is_ok_and(|o| allowed_origin(o, port)) => {
+                    refused = Some(String::from_utf8_lossy(origin.as_bytes()).chars().take(80).collect::<String>());
+                    let mut denied = ErrorResponse::new(None);
+                    *denied.status_mut() = StatusCode::FORBIDDEN;
+                    Err(denied)
+                }
+                _ => Ok(response),
+            }
+        };
+        let result = tokio::time::timeout(HANDSHAKE, tokio_tungstenite::accept_hdr_async(stream, check)).await;
+        match (result, refused) {
+            (Ok(Ok(socket)), _) => Ok(socket),
+            (_, Some(origin)) => Err(format!("Se rechazó una conexión desde «{origin}»: parece una página web, no el mod del juego.")),
+            (Ok(Err(e)), None) => Err(format!("Falló una conexión al puerto {port}: {e}.")),
+            (Err(_), None) => Err(format!("Una conexión al puerto {port} no terminó de presentarse y se cortó.")),
         }
-        Ok(response)
     }
 
     /// GTA SA: la app abre el puerto y el mod se conecta. Termina cuando se cierra el canal de salida.
@@ -1006,18 +1095,33 @@ pub mod link {
             }
         };
         let mut client: Option<WebSocketStream<TcpStream>> = None;
+        // Cada handshake va en su tarea: una conexión muda no frena los mensajes del juego
+        let mut handshakes = JoinSet::new();
+        // Quien es rechazado suele reintentar: el mismo motivo se avisa una sola vez
+        let mut last_rejection = String::new();
         loop {
             tokio::select! {
                 accepted = listener.accept() => {
                     let Ok((stream, _)) = accepted else { continue };
-                    if let Ok(socket) = tokio_tungstenite::accept_hdr_async(stream, reject_web_pages).await {
+                    handshakes.spawn(accept(stream, port));
+                }
+                Some(finished) = handshakes.join_next() => match finished {
+                    Ok(Ok(socket)) => {
+                        last_rejection.clear();
                         // El juego se reconectó: queda la conexión nueva
                         let replaced = client.replace(socket).is_some();
                         if !replaced {
                             emit(LinkEvent::Connected(true));
                         }
                     }
-                }
+                    Ok(Err(reason)) => {
+                        if reason != last_rejection {
+                            last_rejection.clone_from(&reason);
+                            emit(LinkEvent::Rejected(reason));
+                        }
+                    }
+                    Err(_) => {}
+                },
                 order = outgoing.recv() => {
                     let Some(text) = order else { break };
                     if let Some(socket) = client.as_mut() {
@@ -1163,6 +1267,22 @@ mod tests {
     }
 
     #[test]
+    fn el_juego_recibe_siempre_tres_opciones() {
+        let mut e = engine();
+        e.start();
+        e.take_outgoing();
+        let ids: Vec<String> = e.effects.iter().map(|x| x.id.clone()).collect();
+        for id in &ids[1..] {
+            e.set_effect_enabled(id, false);
+        }
+        e.start_round();
+        let votes = e.take_outgoing().into_iter().find(|m| m["type"] == "votes").expect("votación");
+        assert_eq!(votes["data"]["effects"].as_array().map(Vec::len), Some(3));
+        assert_eq!(votes["data"]["effectIDs"].as_array().map(Vec::len), Some(3));
+        assert_eq!(votes["data"]["effectIDs"][2], "");
+    }
+
+    #[test]
     fn los_votos_ocultos_no_se_muestran() {
         let mut e = engine();
         e.next_modifiers.insert("hidden".to_string());
@@ -1223,6 +1343,80 @@ mod tests {
         assert!(!e.trigger_rapid_fire());
     }
 
+    /// Los ids que registra el mod (sus `DEFINE_EFFECT`) menos el efecto vacío, que es interno.
+    fn mod_effect_ids() -> BTreeSet<String> {
+        fn walk(dir: &std::path::Path, re: &Regex, out: &mut BTreeSet<String>) {
+            for entry in std::fs::read_dir(dir).expect("mod/src") {
+                let path = entry.expect("mod/src").path();
+                if path.is_dir() {
+                    walk(&path, re, out);
+                } else if path.extension().is_some_and(|e| e == "cpp") {
+                    let code = String::from_utf8_lossy(&std::fs::read(&path).expect("fuente del mod")).into_owned();
+                    out.extend(re.captures_iter(&code).map(|c| c[1].to_string()));
+                }
+            }
+        }
+        let re = Regex::new(r#"(?m)^[ \t]*DEFINE_EFFECT\s*\(\s*[\w:<>]+\s*,\s*"([^"]+)""#).expect("regex");
+        let mut ids = BTreeSet::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mod/src/gtasa"), &re, &mut ids);
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mod/src/shared"), &re, &mut ids);
+        ids.remove(EMPTY_EFFECT_ID);
+        ids
+    }
+
+    const CATALOG: &str = include_str!("../../GTA SA/assets/chaos_effects.json");
+
+    #[test]
+    fn el_catalogo_coincide_con_los_efectos_del_mod() {
+        let effects = parse_effects(CATALOG);
+        let catalog: BTreeSet<String> = effects.iter().map(|e| e.id.clone()).collect();
+        assert_eq!(catalog.len(), effects.len(), "ids repetidos");
+        assert!(effects.iter().all(|e| e.name != e.id && !e.name.trim().is_empty()), "efectos sin nombre");
+        assert_eq!(catalog, mod_effect_ids());
+    }
+
+    #[test]
+    fn los_textos_para_el_juego_son_ascii() {
+        assert_eq!(game_text("¡Súper Puñetazos! · ¿Cuánto? «ya»…"), "Super Punietazos! - Cuanto? \"ya\"...");
+        assert_eq!(game_text("~r~Ñandú 🎮 día"), "-r-Niandu  dia");
+        for effect in parse_effects(CATALOG) {
+            let text = game_text(&effect.name);
+            assert!(text.is_ascii() && !text.trim().is_empty(), "{}", effect.name);
+        }
+    }
+
+    #[test]
+    fn lo_que_va_al_juego_sale_sin_tildes() {
+        let mut e = engine();
+        e.start();
+        e.take_outgoing();
+        e.fire_effect(&Effect { name: "Lluvia Ácida".into(), ..e.options[0].clone() }, "Chat · 2 de 3 votos", Some(5000));
+        let sent = fired(&mut e);
+        assert_eq!(sent[0]["displayName"], "Lluvia Acida");
+        assert_eq!(sent[0]["subtext"], "Chat - 2 de 3 votos");
+    }
+
+    #[test]
+    fn el_mod_cuenta_kick_solo_si_se_lo_piden() {
+        for (source, expected) in [("app", false), ("mod", true)] {
+            let mut e = engine();
+            e.settings["vote_source"] = json!(source);
+            e.start();
+            let votes = e.take_outgoing().into_iter().find(|m| m["type"] == "votes").expect("votación");
+            assert_eq!(votes["data"]["countKick"], expected);
+        }
+    }
+
+    #[test]
+    fn detener_borra_la_votacion_del_juego() {
+        let mut e = engine();
+        e.start();
+        e.take_outgoing();
+        e.stop();
+        let sent = e.take_outgoing();
+        assert!(sent.iter().any(|m| m["type"] == "votes" && m["data"]["effects"] == json!(["", "", ""])));
+    }
+
     #[test]
     fn el_juego_recibe_la_votacion_y_el_tiempo() {
         let mut e = engine();
@@ -1232,5 +1426,93 @@ mod tests {
         assert!(sent.iter().any(|m| m["type"] == "time"));
         e.on_game_message(&json!({ "type": "request_viewer_name" }));
         assert_eq!(e.take_outgoing()[0]["data"]["name"], "Alguien del chat");
+    }
+}
+
+/// La conexión con el mod de GTA SA, con un handshake de verdad por TCP.
+#[cfg(test)]
+mod link_tests {
+    use super::link::{serve, LinkEvent};
+    use futures_util::{SinkExt as _, StreamExt as _};
+    use std::time::Duration;
+    use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest as _;
+    use tokio_tungstenite::tungstenite::http::HeaderValue;
+    use tokio_tungstenite::tungstenite::{Error, Message};
+
+    async fn next<T>(channel: &mut UnboundedReceiver<T>) -> T {
+        tokio::time::timeout(Duration::from_secs(5), channel.recv()).await.expect("a tiempo").expect("abierto")
+    }
+
+    /// Levanta el servidor de la app en un puerto libre.
+    async fn server() -> (u16, UnboundedSender<String>, UnboundedReceiver<LinkEvent>) {
+        let port = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("puerto libre").local_addr().expect("dirección").port();
+        let (send, outgoing) = unbounded_channel();
+        let (events, received) = unbounded_channel();
+        tokio::spawn(serve(port, outgoing, move |event| {
+            let _ = events.send(event);
+        }));
+        while tokio::net::TcpStream::connect(("127.0.0.1", port)).await.is_err() {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        (port, send, received)
+    }
+
+    async fn connect(port: u16, origin: Option<&str>) -> Result<tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>, Error> {
+        let mut request = format!("ws://127.0.0.1:{port}").into_client_request()?;
+        if let Some(origin) = origin {
+            request.headers_mut().insert("origin", HeaderValue::from_str(origin).expect("cabecera"));
+        }
+        tokio_tungstenite::connect_async(request).await.map(|(socket, _)| socket)
+    }
+
+    /// La sonda de `server` abre y corta una conexión: ese aviso no cuenta.
+    async fn next_relevant(events: &mut UnboundedReceiver<LinkEvent>) -> LinkEvent {
+        loop {
+            match next(events).await {
+                LinkEvent::Rejected(reason) if reason.starts_with("Falló") => {}
+                event => return event,
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn acepta_al_mod_y_habla_en_los_dos_sentidos() {
+        for origin in ["ws://localhost:{port}", "ws://127.0.0.1:{port}"] {
+            let (port, send, mut events) = server().await;
+            let mut game = connect(port, Some(&origin.replace("{port}", &port.to_string()))).await.expect("el mod entra");
+            assert_eq!(next_relevant(&mut events).await, LinkEvent::Connected(true));
+            send.send(r#"{"type":"time"}"#.to_string()).expect("canal");
+            let got = tokio::time::timeout(Duration::from_secs(5), game.next()).await.expect("a tiempo").expect("abierto").expect("mensaje");
+            assert_eq!(got.to_text().expect("texto"), r#"{"type":"time"}"#);
+            game.send(Message::text(r#"{"type":"rapid_fire"}"#)).await.expect("envío");
+            assert!(matches!(next_relevant(&mut events).await, LinkEvent::Message(data) if data["type"] == "rapid_fire"));
+        }
+    }
+
+    #[tokio::test]
+    async fn una_conexion_muda_no_frena_el_canal() {
+        let (port, send, mut events) = server().await;
+        let mut game = connect(port, None).await.expect("el mod entra");
+        assert_eq!(next_relevant(&mut events).await, LinkEvent::Connected(true));
+        let _mute = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.expect("TCP");
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        send.send(r#"{"type":"time"}"#.to_string()).expect("canal");
+        let got = tokio::time::timeout(Duration::from_secs(2), game.next()).await.expect("sin esperar al handshake").expect("abierto").expect("mensaje");
+        assert_eq!(got.to_text().expect("texto"), r#"{"type":"time"}"#);
+    }
+
+    #[tokio::test]
+    async fn rechaza_paginas_web_y_avisa() {
+        let (port, _send, mut events) = server().await;
+        let other_port = format!("ws://localhost:{}", port.wrapping_add(1));
+        for origin in ["https://ejemplo.com", "http://localhost:3000", "null", other_port.as_str()] {
+            let refused = connect(port, Some(origin)).await;
+            assert!(matches!(&refused, Err(Error::Http(response)) if response.status() == 403), "{origin}");
+            assert!(matches!(next_relevant(&mut events).await, LinkEvent::Rejected(reason) if reason.contains(origin)), "{origin}");
+        }
+        // Sin Origin (un programa local, no un navegador) sigue entrando
+        connect(port, None).await.expect("sin Origin");
+        assert_eq!(next_relevant(&mut events).await, LinkEvent::Connected(true));
     }
 }

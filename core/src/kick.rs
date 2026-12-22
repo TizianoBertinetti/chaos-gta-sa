@@ -240,7 +240,7 @@ async fn run(
                             bus.alert(alert, chat);
                         }
                         if KickEvents::unknown(&event) && unknown_logged.insert(event.clone()) {
-                            bus.log(format!("※ {}", format_unknown(&event, Some(&data))));
+                            bus.log(format!("※ {}", format_unknown(&event)));
                         }
                     }
                 }

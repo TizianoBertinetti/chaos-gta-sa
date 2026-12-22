@@ -10,6 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         title: "Chaos Mod · GTA San Andreas",
         effects: include_str!("../assets/chaos_effects.json"),
         icon: include_bytes!("../assets/icon.png"),
+        repo: "TizianoBertinetti/chaos-gta-sa",
     })?;
     Ok(())
 }

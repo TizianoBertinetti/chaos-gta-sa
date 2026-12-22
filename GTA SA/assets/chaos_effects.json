@@ -1786,11 +1786,6 @@
         "enabled": false
     },
     {
-        "id": "effect__generic_empty",
-        "name": "Efecto Vacío (Nada)",
-        "enabled": false
-    },
-    {
         "id": "effect_hide_chaos_ui",
         "name": "Ocultar Interfaz del Chaos Mod",
         "enabled": false
