@@ -1,0 +1,58 @@
+﻿CHAOS GTA SA
+El chat de Kick, Twitch, YouTube y TikTok vota efectos en GTA San Andreas.
+
+AVISO
+Es una beta: todavía no se probó dentro del juego. Usá una partida aparte, porque hay efectos que
+sacan armas, plata o hacen fallar misiones.
+
+QUÉ HACE FALTA
+- Windows 10 u 11.
+- GTA San Andreas para PC, versión 1.0 US. La de Steam y la de Rockstar Games Launcher NO sirven sin
+  volver a la 1.0 (downgrade): https://gtaforums.com/topic/927016-san-andreas-downgrader/
+- El audio del mod usa bass.dll (Un4seen), gratis SOLO para uso no comercial. Si monetizás tus
+  streams, puede que necesites una licencia: https://www.un4seen.com/
+- Un ASI loader, que NO viene acá. Ultimate ASI Loader, el de 32 bits (el zip que no dice x64):
+  https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
+- El runtime de DirectX 9 (d3dx9_43.dll). Si al abrir el juego dice que falta, instalalo desde
+  https://www.microsoft.com/es-ar/download/details.aspx?id=35
+
+INSTALAR
+1. Extraé el zip entero en una carpeta tuya (no lo abras desde adentro del zip).
+2. Cerrá el juego. Si ya tenías TrilogyChaosMod u otra cosa con los mismos nombres (bass.dll, la
+   carpeta ChaosMod, scripts\TrilogyChaosMod.SA.asi), guardá una copia antes.
+3. Instalá el ASI loader: copiá su dinput8.dll a la carpeta del juego (donde está gta_sa.exe). Si el
+   mod no carga así, el proyecto original recomienda renombrarlo a vorbisFile.dll reemplazando el del
+   juego (guardá el original).
+4. Copiá a la carpeta del juego todo lo que hay DENTRO de la carpeta "mod": bass.dll, scripts y
+   ChaosMod.
+5. Abrí ChaosGTASA.exe. Si Windows muestra "Windows protegió su PC" (la app todavía no está firmada),
+   tocá "Más información" y "Ejecutar de todas formas". Hacelo solo si bajaste el zip de la página
+   oficial de releases.
+
+USAR
+1. Pestaña Chat: escribí tus canales y tocá "Guardar y conectar".
+2. Tocá "Iniciar Chaos", abrí el juego y cargá una partida. El chat vota escribiendo 1, 2 o 3.
+3. Opcional: la primera vez que arranca, el mod crea scripts\TrilogyChaosMod.SA.toml. En la pestaña
+   Juego podés elegirlo para cambiar cómo se dibuja la votación.
+
+SI QUEDA EN "ESPERANDO AL JUEGO"
+- Cargá una partida.
+- Fijate que el juego sea 1.0 US y que el ASI loader esté en su lugar. Con el mod cargado, al apretar
+  F7 en el menú de pausa se ve "Chaos Mod", la versión y "GUI Connected".
+- El puerto de la app tiene que ser el mismo que GUIWebsocketPort del .toml (42069).
+- Cerrá KickChaosGUI o StreamerHub: usan el mismo puerto.
+- Mirá el Historial de la app: ahí aparecen las conexiones rechazadas.
+
+DESINSTALAR
+Cerrá el juego y la app. En la carpeta del juego borrá bass.dll, la carpeta ChaosMod,
+scripts\TrilogyChaosMod.SA.asi y su .toml, y kick_log.txt si está (y el ASI loader, si no usás otros mods). Si reemplazaste
+algún archivo, volvé a poner tu copia. Los ajustes y el registro de la app están en
+%APPDATA%\Chaos GTA SA.
+
+AYUDA
+https://github.com/TizianoBertinetti/chaos-gta-sa/issues
+
+LICENCIAS
+La app es MIT. El mod es GPL-3.0: su código está en mod-codigo-fuente.zip. bass.dll es propietaria y
+gratis solo para uso no comercial. ChaosMod trae material del proyecto original que puede ser de
+terceros. Ver THIRD-PARTY.md y la carpeta licencias.
