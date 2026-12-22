@@ -1,0 +1,24 @@
+#pragma code_page(65001)
+1 VERSIONINFO
+FILEVERSION @MOD_EDITION_COMMAS@,0
+PRODUCTVERSION @MOD_EDITION_COMMAS@,0
+FILEOS 0x40004L
+FILETYPE 0x2L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "FileDescription", "TrilogyChaosMod (GTA SA), edición para Chaos GTA SA"
+      VALUE "FileVersion", "@MOD_EDITION@"
+      VALUE "ProductName", "Chaos GTA SA"
+      VALUE "ProductVersion", "@MOD_EDITION@"
+      VALUE "OriginalFilename", "TrilogyChaosMod.SA.asi"
+      VALUE "LegalCopyright", "gta-chaos-mod y colaboradores; cambios de Tiziano Bertinetti. GPL-3.0."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

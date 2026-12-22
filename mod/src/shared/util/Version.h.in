@@ -1,0 +1,2 @@
+#cmakedefine VERSION_SUFFIX "@VERSION_SUFFIX@"
+#define MOD_EDITION "@MOD_EDITION@"
