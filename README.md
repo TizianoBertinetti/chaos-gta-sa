@@ -88,7 +88,7 @@ Los tests cubren el motor, los conectores (con mensajes de ejemplo) y la conexi�
 
 ## Limitaciones
 
-- No probado dentro del juego ni en una PC limpia. Los 4 conectores de chat tienen tests de lectura de mensajes, no una prueba contra los servicios reales para esta versión.
+- No probado dentro del juego. En un Windows 11 limpio la app abre. Los 4 conectores de chat tienen tests de lectura de mensajes, no una prueba contra los servicios reales para esta versión.
 - El paquete no está firmado.
 - El juego muestra los textos sin tildes y la ñ como «ni», porque su tipografía no las tiene.
 - Las plataformas se leen con APIs no oficiales: un cambio de cualquiera puede cortar ese conector. TikTok además depende de un servidor de firmas de terceros (Euler Stream).
