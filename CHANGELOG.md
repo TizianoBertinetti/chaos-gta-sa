@@ -22,5 +22,6 @@ Primera versión pública (beta). No probada todavía dentro del juego.
 - `kick_log.txt` se escribe solo con `ChatroomId`, sin texto del chat y con tope de 1 MB.
 - «Guardar en el archivo» funciona con un `.toml` sin `ChatroomId`.
 - El catálogo de efectos coincide con los que registra el mod.
+- Visita guiada en el primer arranque: señala en la propia ventana qué tocar para conectar el chat, poner el mod y empezar.
 - Registro en `chaos.log`, aviso si la ventana no abre, versión visible y aviso de versión nueva (se
   puede apagar).

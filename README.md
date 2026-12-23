@@ -44,6 +44,8 @@ Pasos:
 
 ## Primer uso
 
+La primera vez, una visita guiada señala en la ventana qué tocar y avanza sola a medida que lo hacés. Se puede saltar y repetir desde Juego → Acerca de.
+
 1. En Chat, escribí el canal de cada plataforma y tocá «Guardar y conectar».
 2. Tocá «Iniciar Chaos» (hacen falta al menos 3 efectos habilitados), abrí el juego y cargá una partida. El chat vota `1`, `2` o `3` (también `#1` u `opción 1`).
 3. En Reglas y Efectos ajustás la duración por gravedad, los metaefectos, los eventos y qué efectos pueden salir.
