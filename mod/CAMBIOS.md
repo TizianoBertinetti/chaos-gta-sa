@@ -20,6 +20,10 @@ Cambios hechos por Tiziano Bertinetti entre septiembre y diciembre de 2026:
 - La votación queda visible hasta que llega otra o una vacía (`DrawVoting.*`, con un mutex).
   Admite menos de 3 opciones.
 - Los efectos de ropa son de una sola vez (`ThemeEffects.cpp`).
+- Las colas y valores que escribe el hilo del WebSocket y lee el juego (`EffectHandler`, `DrawHelper`, `Config`)
+  tienen mutex, y el aviso sonoro de `FileUpdateListener` lo reproduce el hilo del juego.
+- `pick_winner` desempata al azar, quita el número de la opción del nombre y usa la duración de cada opción
+  (`durations`). Cambia la clave de Pusher de `KickClient` a la vigente.
 
 ## Compilación
 

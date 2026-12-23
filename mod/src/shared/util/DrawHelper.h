@@ -1,5 +1,7 @@
 #pragma once
 
+#include <mutex>
+
 using namespace plugin;
 
 #ifdef GTASA
@@ -19,6 +21,8 @@ static CdeclEvent<AddressList<0x48E470, H_CALL>, PRIORITY_AFTER, ArgPickNone,
 
 class DrawHelper
 {
+    // Written by the websocket thread, drawn by the game thread
+    static inline std::mutex  cooldownMutex;
     static inline int         remaining = 0;
     static inline int         cooldown  = 0;
     static inline std::string mode      = "";

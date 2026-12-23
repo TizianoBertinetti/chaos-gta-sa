@@ -45,7 +45,11 @@ Config::ReloadConfig ()
     {
         try
         {
-            config = cpptoml::parse_file (configPath.string ());
+            std::shared_ptr<cpptoml::table> loaded
+                = cpptoml::parse_file (configPath.string ());
+
+            std::lock_guard<std::mutex> lock (configMutex);
+            config = loaded;
         }
         catch (cpptoml::parse_exception &parseException)
         {

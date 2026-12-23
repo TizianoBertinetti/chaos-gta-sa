@@ -20,6 +20,8 @@ DrawHelper::GetCooldownString ()
     if (Globals::enabledEffects["replace_all_text"])
         return Globals::replaceAllTextString;
 
+    std::lock_guard<std::mutex> lock (cooldownMutex);
+
     std::string cooldown;
     if (mode != "")
     {
@@ -33,12 +35,18 @@ DrawHelper::GetCooldownString ()
 float
 DrawHelper::CalculateBarWidth ()
 {
+    std::lock_guard<std::mutex> lock (cooldownMutex);
+
+    if (cooldown <= 0) return 0.0f;
+
     return (SCREEN_WIDTH / cooldown * remaining);
 }
 
 void
 DrawHelper::UpdateCooldown (int _remaining, int _cooldown, std::string _mode)
 {
+    std::lock_guard<std::mutex> lock (cooldownMutex);
+
     remaining = _remaining;
     cooldown  = _cooldown;
     mode      = _mode;

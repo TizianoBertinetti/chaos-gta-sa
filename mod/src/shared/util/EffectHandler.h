@@ -2,13 +2,19 @@
 
 #include "util/EffectBase.h"
 
+#include <atomic>
 #include <list>
+#include <mutex>
 #include <queue>
 #include <string_view>
 
 class EffectHandler
 {
+    // Written by the websocket thread, run by the game thread
     static inline std::queue<std::function<void ()>> effectQueue;
+    static inline std::mutex                         queueMutex;
+    static inline std::atomic<bool>                  soundPending = false;
+
     static inline std::deque<EffectInstance>         timedEffects;
     static inline std::deque<EffectInstance>         oneTimeEffects;
 
@@ -18,6 +24,13 @@ public:
     static void ProcessScripts ();
 
     static void EmptyQueue ();
+
+    // Any thread: the sound plays on the next game tick
+    static void
+    QueueInfoSound ()
+    {
+        soundPending = true;
+    }
 
     static int GetActiveEffectCount (bool onlyRunning = true);
 

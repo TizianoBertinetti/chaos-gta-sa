@@ -5,6 +5,8 @@
 #include "util/EffectDatabase.h"
 #include "util/KickClient.h"
 
+#include <random>
+
 std::string
 Websocket::GetWebsocketURL ()
 {
@@ -68,6 +70,9 @@ Websocket::IsClientConnectingOrConnected ()
 void
 Websocket::ReconnectClient ()
 {
+    // Sin cortar primero, sigue conectado a la dirección anterior
+    wsClient.stop ();
+
     Setup ();
 }
 
@@ -145,33 +150,47 @@ Websocket::CallFunction (std::string text)
                 auto data = json.at ("data");
                 int duration = data.at ("duration");
 
-                const auto& kickVotes = KickClient::GetVotes();
-                int winnerIndex = 0;
-                int maxVotes = -1;
-                for (size_t i = 0; i < kickVotes.size(); i++) {
-                    if (kickVotes[i] > maxVotes) {
-                        maxVotes = kickVotes[i];
-                        winnerIndex = (int)i;
-                    }
+                const auto kickVotes   = KickClient::GetVotes();
+                const auto effectIDs   = KickClient::GetCurrentEffectIDs();
+                const auto effectNames = KickClient::GetCurrentEffects();
+
+                // Las más votadas entre las opciones que existen; el empate se sortea
+                std::vector<int> best;
+                for (size_t i = 0; i < kickVotes.size() && i < effectIDs.size() && i < effectNames.size(); i++) {
+                    if (effectIDs[i].empty()) continue;
+                    if (!best.empty() && kickVotes[i] < kickVotes[best[0]]) continue;
+                    if (!best.empty() && kickVotes[i] > kickVotes[best[0]]) best.clear();
+                    best.push_back((int)i);
                 }
 
-                const auto& effectIDs = KickClient::GetCurrentEffectIDs();
-                const auto& effectNames = KickClient::GetCurrentEffects();
-                if (winnerIndex >= 0 && winnerIndex < (int)effectIDs.size() && winnerIndex < (int)effectNames.size()
-                    && !effectIDs[winnerIndex].empty()) {
+                if (!best.empty()) {
+                    static std::mt19937 rng{std::random_device{}()};
+                    std::uniform_int_distribution<size_t> pick(0, best.size() - 1);
+                    const int winnerIndex = best[pick(rng)];
+
                     std::string winnerId = effectIDs[winnerIndex];
                     std::string winnerName = effectNames[winnerIndex];
+
+                    // En la votación el nombre lleva el número de la opción: «2. Lluvia»
+                    const std::string number = std::to_string(winnerIndex + 1) + ". ";
+                    if (winnerName.starts_with(number)) winnerName.erase(0, number.size());
+
+                    // La app manda la duración de cada opción, según su gravedad
+                    if (data.contains("durations") && winnerIndex < (int)data["durations"].size())
+                        duration = data["durations"][winnerIndex];
 
                     nlohmann::json effectData;
                     effectData["effectID"] = winnerId;
                     effectData["duration"] = duration;
-                    effectData["displayName"] = winnerName;
+                    // Vacío si la votación en el juego está apagada: queda el nombre del catálogo
+                    if (!winnerName.empty()) effectData["displayName"] = winnerName;
                     effectData["subtext"] = "Chat de Kick";
                     
                     EffectHandler::HandleFunction(effectData);
+
+                    DrawVoting::UpdateVotes (effectNames, kickVotes, (eVoteChoice)(1 << winnerIndex));
                 }
 
-                DrawVoting::UpdateVotes (KickClient::GetCurrentEffects(), kickVotes, (eVoteChoice)(1 << winnerIndex));
                 KickClient::ResetVotes();
             }
             else if (type == "effect")

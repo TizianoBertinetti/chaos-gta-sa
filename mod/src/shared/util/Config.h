@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <mutex>
 
 #define CONFIG(_setting, _default) Config::GetOrDefault (_setting, _default)
 #define CONFIG_CC_ENABLED CONFIG ("CrowdControl.Enabled", false)
@@ -9,7 +10,9 @@ class Config
 {
     static inline bool fileWatcherInitialized = false;
 
+    // Replaced by the file watcher thread, read by the game and the websocket
     static inline std::shared_ptr<cpptoml::table> config;
+    static inline std::mutex                      configMutex;
 #ifdef GTASA
     static inline std::string configContent
         = R"(#######################################################
@@ -223,8 +226,14 @@ public:
     static T
     GetOrDefault (std::string key, T defaultValue)
     {
-        if (!config) return defaultValue;
+        std::shared_ptr<cpptoml::table> current;
+        {
+            std::lock_guard<std::mutex> lock (configMutex);
+            current = config;
+        }
 
-        return config->get_qualified_as<T> (key).value_or (defaultValue);
+        if (!current) return defaultValue;
+
+        return current->get_qualified_as<T> (key).value_or (defaultValue);
     }
 };

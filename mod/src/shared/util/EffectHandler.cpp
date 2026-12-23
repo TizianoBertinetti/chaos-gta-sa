@@ -18,6 +18,12 @@ EffectHandler::Tick ()
 {
     EmptyQueue ();
 
+#ifdef GTASA
+    if (soundPending.exchange (false))
+        AudioEngine.ReportFrontendAudioEvent (AE_FRONTEND_DISPLAY_INFO, 0.0f,
+                                              1.0f);
+#endif
+
     for (auto &effect : timedEffects)
         effect.Tick ();
 
@@ -38,11 +44,16 @@ EffectHandler::ProcessScripts ()
 void
 EffectHandler::EmptyQueue ()
 {
-    if (!effectQueue.empty ())
+    std::function<void ()> function;
     {
-        effectQueue.front () ();
+        std::lock_guard<std::mutex> lock (queueMutex);
+        if (effectQueue.empty ()) return;
+
+        function = std::move (effectQueue.front ());
         effectQueue.pop ();
     }
+
+    function ();
 }
 
 int
@@ -106,6 +117,7 @@ template <typename _Callable, typename... _Args>
 void
 EffectHandler::QueueFunction (_Callable &&__f, _Args &&...__args)
 {
+    std::lock_guard<std::mutex> lock (queueMutex);
     effectQueue.push (std::bind (std::forward<_Callable> (__f),
                                  std::forward<_Args> (__args)...));
 }

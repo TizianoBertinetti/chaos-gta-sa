@@ -1,11 +1,9 @@
 #pragma once
 
 #include "util/Config.h"
+#include "util/EffectHandler.h"
 #include "util/Websocket.h"
 
-#ifdef GTASA
-#include <CAudioEngine.h>
-#endif
 #include <efsw/efsw.hpp>
 
 class FileUpdateListener : public efsw::FileWatchListener
@@ -26,11 +24,8 @@ public:
 
         if (previousCCMode != CONFIG_CC_ENABLED
             || previousGUIWebsocketURL != Websocket::GetGUIWebsocketURL ())
-            Websocket::Setup ();
+            Websocket::ReconnectClient ();
 
-#ifdef GTASA
-        AudioEngine.ReportFrontendAudioEvent (AE_FRONTEND_DISPLAY_INFO, 0.0f,
-                                              1.0f);
-#endif
+        EffectHandler::QueueInfoSound ();
     }
 };
