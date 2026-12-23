@@ -9,6 +9,10 @@ Primera versión pública (beta). No probada todavía dentro del juego.
 - El zip incluye el mod (TrilogyChaosMod en la edición de Chaos GTA SA), con su código fuente.
 - La app acepta el `Origin` que manda el mod, sigue rechazando páginas web y anota en el Historial las
   conexiones rechazadas.
+- El reloj de arriba del juego ya no queda en 00:00 (la app manda el tiempo en milisegundos, como espera el mod).
+- Los regalos de TikTok tienen su propia regla de evento; el canal de Kick se puede pegar como enlace.
+- Un `settings.json` dañado se aparta como `settings.json.roto` en vez de pisarse.
+- El ganador queda marcado 3 segundos en el modo de una fase, y si el juego se reconecta recibe la votación en curso.
 - Los textos que van al juego se pasan a ASCII (sin tildes; la ñ se escribe «ni»).
 - Con «La app» contando, el mod del zip no suma sus propios votos de Kick. La app avisa si el `.toml`
   tiene `ChatroomId`, porque un `.asi` anterior los contaría dos veces.
