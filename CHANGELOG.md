@@ -2,7 +2,7 @@
 
 ## [0.1.0] - sin publicar
 
-Primera versión pública (beta). No probada todavía dentro del juego.
+Primera versión pública (beta). La votación ya se jugó desde Streamer Hub; falta probar esta app dentro del juego.
 
 - El chat de Kick, Twitch, YouTube y TikTok vota efectos en GTA San Andreas, con metaefectos, eventos
   del stream y editor de efectos.

@@ -13,7 +13,7 @@
 ![Ventana principal de Chaos GTA SA](docs/capturas/app.png)
 
 > [!WARNING]
-> Es una **beta** (0.1.0) y **todavía no se probó dentro del juego**. Usá una partida aparte: hay efectos que pueden arruinar un guardado.
+> Es una **beta** (0.1.0) y la votación ya se jugó desde [Streamer Hub](https://github.com/TizianoBertinetti/streamer-hub), que usa el mismo sistema, pero **falta probar esta app dentro del juego**. Usá una partida aparte: hay efectos que pueden arruinar un guardado.
 >
 > Si ganás plata con tus streams, el audio del mod (`bass.dll`) puede necesitar una licencia de [Un4seen](https://www.un4seen.com/): es gratis solo para uso no comercial.
 

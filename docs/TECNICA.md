@@ -3,7 +3,7 @@
 Estado descripto: versión 0.1.0. La instalación y el uso están en
 [`README.md`](../README.md) y [`LEEME.txt`](../LEEME.txt); acá se explica cómo está hecho.
 
-Lo que pasa dentro del juego está **no verificado**: esta versión todavía no se jugó.
+Lo que pasa dentro del juego está **no verificado**: la votación ya se jugó desde Streamer Hub, pero esta app y su edición del mod todavía no.
 
 ## 1. Qué resuelve
 
