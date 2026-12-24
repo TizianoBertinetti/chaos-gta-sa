@@ -78,7 +78,7 @@ Windows 10/11, [Rust](https://rustup.rs) estable y Visual Studio 2022 con C++. P
 
 ```powershell
 cargo build --release          # target\release\ChaosGTASA.exe
-cargo test --workspace         # 74 tests: motor, conexión con el mod, conectores y ajustes
+cargo test --workspace         # 87 tests: motor, conexión con el mod, conectores y ajustes
 
 .\scripts\preparar-plugin-sdk.ps1 -Carpeta C:\plugin-sdk   # una vez
 .\scripts\empaquetar.ps1 -PluginSdk C:\plugin-sdk          # dist\ChaosGTASA-<versión>.zip y .sha256
