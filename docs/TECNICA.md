@@ -38,7 +38,7 @@ flowchart TB
         BUS["bus.rs (canal HubEvent)"]
         RT["runtime.rs (hilo chaos-motor)"]
         ENG["engine.rs: Chaos (reglas)"]
-        LINK["engine.rs: link (servidor WebSocket)"]
+        LINK["engine/link.rs (servidor WebSocket)"]
         UI["ui.rs (egui, hilo principal)"]
         CFG["settings.rs y logfile.rs"]
     end
@@ -72,9 +72,9 @@ flowchart TB
 | Pieza | Responsabilidad |
 |---|---|
 | [`GTA SA/src/main.rs`](../GTA%20SA/src/main.rs) | Arma un `GameSpec` (juego, título, catálogo, ícono, repo) y llama a `chaos_core::run`. No tiene lógica |
-| [`core/src/engine.rs`](../core/src/engine.rs) | `Chaos`: fases, votos, sorteos, metaefectos, eventos. El submódulo `link` es la conexión con el juego |
+| [`core/src/engine.rs`](../core/src/engine.rs) | `Chaos`: fases, votos, sorteos, metaefectos, eventos. La conexión con el juego está en [`engine/link.rs`](../core/src/engine/link.rs), igual a la de StreamerHub |
 | [`core/src/runtime.rs`](../core/src/runtime.rs) | Hilo con tokio: une chat, reloj, juego y comandos de la ventana |
-| [`core/src/ui.rs`](../core/src/ui.rs) | Ventana con cinco pestañas: Ronda, Chat, Reglas, Efectos y Juego |
+| [`core/src/ui.rs`](../core/src/ui.rs) | Ventana con cinco pestañas, una por archivo en `core/src/ui/`: Ronda, Chat, Reglas, Efectos y Juego |
 | [`core/src/tour.rs`](../core/src/tour.rs) | Visita guiada del primer arranque: señala qué tocar y avanza sola |
 | [`core/src/bus.rs`](../core/src/bus.rs), [`events.rs`](../core/src/events.rs), [`alerts.rs`](../core/src/alerts.rs) | Formato común de mensajes, estados y eventos del stream |
 | [`core/src/mods.rs`](../core/src/mods.rs) | Lee y modifica el `.toml` del mod |
@@ -330,7 +330,7 @@ memoria. No se midió.
 
 | Área | Tests | Qué comprueban |
 |---|---|---|
-| `engine.rs` | 26 | Rondas, votos, ganadores, eventos, fuego rápido, textos ASCII, catálogo y conexión |
+| `engine.rs` y `engine/link.rs` | 32 | Rondas, votos, ganadores, eventos, fuego rápido, textos ASCII, catálogo y conexión |
 | `tiktok.rs`, `twitch.rs`, `kick.rs`, `kick_events.rs`, `youtube.rs` | 39 | Traducción de mensajes de ejemplo |
 | `mods.rs` | 7 | Edición del `.toml` e instalación de RDR2 (con vuelta atrás si falla a la mitad) |
 | `settings.rs`, `events.rs`, `alerts.rs`, `logfile.rs`, `update.rs` | 11 | Ajustes, respaldo de archivo dañado, formatos, rotación y comparación de versiones |
@@ -411,7 +411,9 @@ GTA SA/                    Binario ChaosGTASA
   build.rs, app.rc         Ícono y versión del .exe
   assets/                  Catálogo de efectos e ícono
 core/                      Biblioteca chaos_core
-  src/engine.rs            Reglas y conexión con el juego
+  src/engine.rs            Reglas del Chaos
+  src/engine/link.rs       Conexión con el juego
+  src/ui/                  Una pestaña por archivo
   src/runtime.rs           Hilo del motor
   src/ui.rs, theme.rs, tour.rs   Ventana, aspecto y visita guiada
   src/kick.rs, kick_events.rs, twitch.rs, youtube.rs, tiktok.rs, tiktok_proto.rs
@@ -432,7 +434,7 @@ Por dónde empezar según lo que haya que tocar:
 | Quiero cambiar… | Archivo |
 |---|---|
 | Una regla de votación | `core/src/engine.rs` (`start_round`, `winners`, `finish_vote`) |
-| Un ajuste nuevo | `default_settings` en `engine.rs` y el control en `core/src/ui.rs` |
+| Un ajuste nuevo | `default_settings` en `engine.rs` y el control en la pestaña, en `core/src/ui/` |
 | Un conector que dejó de andar | El archivo de esa plataforma en `core/src/` |
 | Un mensaje del protocolo | `core/src/engine.rs` y `mod/src/shared/util/Websocket.cpp`, los dos juntos |
 | Cómo se dibuja la votación | `mod/src/shared/util/DrawVoting.cpp` |
