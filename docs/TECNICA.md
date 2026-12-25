@@ -171,7 +171,7 @@ regla (`tiktok_gift`), separada de las subs regaladas (`gift`). Los aceptados va
 separación por defecto. El fuego rápido espera a que haya una votación en curso.
 
 El canje de puntos sigue otro camino: solo el conector de Kick genera mensajes de tipo `reward`. Si el título
-coincide con `rapid_fire_reward`, `handle_chat` dispara el fuego rápido, pero únicamente durante una votación.
+coincide con `rapid_fire_reward`, `handle_chat` dispara el fuego rápido; si llega entre votaciones, espera en la cola a la próxima.
 
 ## 4. Datos y dónde se guardan
 
