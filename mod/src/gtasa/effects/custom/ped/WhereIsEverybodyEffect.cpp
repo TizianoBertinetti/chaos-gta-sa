@@ -16,8 +16,8 @@ public:
                    0x707C84);
 
         HOOK_ARGS (inst, Hooked_CShadows_StoreRealTimeShadow,
-                   void (CPhysical *, float *, float *, float *, float *,
-                         float *, float *),
+                   void (CPhysical *, float, float, float, float, float,
+                         float),
                    0x706B68);
     }
 
@@ -53,8 +53,8 @@ public:
 
     static void
     Hooked_CShadows_StoreRealTimeShadow (auto &&cb, CPhysical *thisPhysical,
-                                         float *pposx, float *pposy, float *px1,
-                                         float *py1, float *px2, float *py2)
+                                         float pposx, float pposy, float px1,
+                                         float py1, float px2, float py2)
     {
         if (thisPhysical->m_nType == ENTITY_TYPE_PED) return;
 

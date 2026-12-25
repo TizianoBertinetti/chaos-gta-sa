@@ -13,14 +13,14 @@ public:
     OnStart (EffectInstance *inst) override
     {
         HOOK_METHOD_ARGS (inst, Hooked_CPedDamageResponseCalculator_WillKillPed,
-                          void (CPedDamageResponseCalculator *, CPed *, void *,
-                                char),
+                          void (CPedDamageResponseCalculator *, CPed *,
+                                uint8_t *, char),
                           0x4B5B27);
     }
 
     static void
     Hooked_CPedDamageResponseCalculator_WillKillPed (
-        auto &&cb, CPedDamageResponseCalculator *thisCalc, CPed *ped, void *a3,
+        auto &&cb, CPedDamageResponseCalculator *thisCalc, CPed *ped, uint8_t *a3,
         char a4)
     {
         cb ();

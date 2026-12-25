@@ -31,6 +31,8 @@ Cambios hechos por Tiziano Bertinetti entre septiembre y diciembre de 2026:
 - El autoguardado ya no borra las relaciones entre peatones ni apaga los trucos activos (`GameUtil::SaveToFile`).
 - Correcciones en `PedsExplodeWhenRunOver`, `InvertedWeaponDamage`, `DeadlyBullets` (solo el jugador),
   `IncreaseShootingRate`, `SwapVehiclesOnImpact`, `VehicleOneHitKO`, `DVDScreensaver` y `Buttsbot`.
+- Cada dirección se engancha siempre con el mismo prototipo: con dos distintos (`0x4B5B27`, `0x58EC21`, `0x58F607`,
+  `0x706B68`), activar un efecto apagaba a otro que seguía figurando activo.
 - Se sacó código que no se usaba: `SpawnVehicleEffect` (intercambio de vehículos), el desvío de `GTASAsf9.b`,
   `DisabledForMissionEffect.h` y `hooks/Events.h`.
 

@@ -79,6 +79,13 @@ public:
     virtual void OnEnd (EffectInstance *instance) {};
     virtual void OnTick (EffectInstance *instance) {};
     virtual void OnProcessScripts (EffectInstance *instance) {};
+    /* Known before activation, unlike EffectInstance::IsOneTimeEffect */
+    virtual bool
+    IsOneTime () const
+    {
+        return false;
+    }
+
     virtual bool
     CanTickDown (EffectInstance *instance)
     {

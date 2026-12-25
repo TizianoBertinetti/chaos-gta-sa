@@ -22,10 +22,10 @@ public:
                           char *(CText *, unsigned __int8 *, int), 0x6A0070,
                           0x6A00A4);
 
-        HOOK_ARGS (inst, Hooked_PrintMoney, char (float, float, char *),
+        HOOK_ARGS (inst, Hooked_PrintMoney, void (float, float, char *),
                    0x58F607);
 
-        HOOK_ARGS (inst, Hooked_PrintClockAndAmmo, char (float, float, char *),
+        HOOK_ARGS (inst, Hooked_PrintClockAndAmmo, void (float, float, char *),
                    0x58EC21, 0x58962A);
     }
 
@@ -43,19 +43,17 @@ public:
         return textToRender;
     }
 
-    static char
+    static void
     Hooked_PrintClockAndAmmo (auto &&cb, float x, float y, char *&text)
     {
         text = (char *) replacementText.c_str ();
 
         CFont::SetProportional (true);
-        char result = cb ();
+        cb ();
         CFont::SetProportional (false);
-
-        return result;
     }
 
-    static char
+    static void
     Hooked_PrintMoney (auto &&cb, float x, float y, char *&text)
     {
         std::string textWithDollar ("$");
@@ -64,10 +62,8 @@ public:
         text = (char *) textWithDollar.c_str ();
 
         CFont::SetProportional (true);
-        char result = cb ();
+        cb ();
         CFont::SetProportional (false);
-
-        return result;
     }
 };
 

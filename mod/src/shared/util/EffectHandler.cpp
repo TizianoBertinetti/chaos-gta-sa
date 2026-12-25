@@ -170,7 +170,7 @@ EffectHandler::QueueEffect (EffectBase *effect, const nlohmann::json &data)
         }
 
         /* Actually activate the effect */
-        if (!handlers.HandleOnEffectActivated (&inst)) return;
+        if (!handlers.HandleOnEffectActivated (effect->IsOneTime ())) return;
 
         inst.SetSubHandlers (handlers);
         inst.SetDuration (data["duration"]);

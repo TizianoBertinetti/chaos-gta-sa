@@ -16,8 +16,8 @@ public:
     {
         // CPedDamageResponseCalculator::ComputeWillKillPed
         HOOK_METHOD_ARGS (inst, Hooked_ComputeWillKillPed,
-                          void (CPedDamageResponseCalculator *, CPed *, void *,
-                                char),
+                          void (CPedDamageResponseCalculator *, CPed *,
+                                uint8_t *, char),
                           0x4B5B27);
 
         randomValue = inst->Random (0, 100000);
@@ -26,7 +26,7 @@ public:
     static void
     Hooked_ComputeWillKillPed (auto                        &&cb,
                                CPedDamageResponseCalculator *thisCalc,
-                               CPed *ped, void *a3, char a4)
+                               CPed *ped, uint8_t *a3, char a4)
     {
         cb ();
 

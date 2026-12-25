@@ -15,11 +15,6 @@ public:
                          char),
                    0x707C84);
 
-        HOOK_ARGS (inst, Hooked_CShadows_StoreRealTimeShadow,
-                   void (CPhysical *, float *, float *, float *, float *,
-                         float *, float *),
-                   0x706B68);
-
         HOOK_METHOD_ARGS (inst, Hooked_Entity, void (CEntity *), 0x5343B2);
 
         // CAutomobile::Render
@@ -142,17 +137,6 @@ public:
         char bDrawOnBuildings)
     {
         scale = 0.0f;
-
-        cb ();
-    }
-
-    static void
-    Hooked_CShadows_StoreRealTimeShadow (auto &&cb, CPhysical *thisPhysical,
-                                         float *pposx, float *pposy, float *px1,
-                                         float *py1, float *px2, float *py2)
-    {
-        if (!thisPhysical || IsPoliceModel (thisPhysical->m_nModelIndex))
-            return;
 
         cb ();
     }

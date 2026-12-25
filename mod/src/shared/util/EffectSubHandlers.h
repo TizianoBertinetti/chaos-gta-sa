@@ -70,11 +70,12 @@ public:
     }
 
     bool
-    HandleOnEffectActivated (EffectInstance *inst) const
+    HandleOnEffectActivated (bool isOneTimeEffect) const
     {
         return (
             ...
-            & std::get<SubHandlers> (handlers).HandleOnEffectActivated (inst));
+            & std::get<SubHandlers> (handlers).HandleOnEffectActivated (
+                isOneTimeEffect));
     }
 
     template <typename T>
