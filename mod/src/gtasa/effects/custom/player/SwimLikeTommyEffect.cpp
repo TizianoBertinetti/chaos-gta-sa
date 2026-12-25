@@ -1,5 +1,6 @@
 // Effect created by gromcheck
 
+#include "util/ControlsLock.h"
 #include "util/EffectBase.h"
 #include "util/GenericUtil.h"
 
@@ -8,21 +9,26 @@
 
 class SwimLikeTommyEffect : public EffectBase
 {
-    int wait = 0;
+    int          wait = 0;
+    ControlsLock controls;
 
 public:
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        controls.Set (false);
+    }
+
     void
     OnTick (EffectInstance *inst) override
     {
         CPlayerPed *player = FindPlayerPed ();
-        if (!player || FindPlayerVehicle (-1, false)) return;
+        if (!player) return;
 
-        CPad *pad = player->GetPadFromPlayer ();
-        if (!pad) return;
+        bool cond = !FindPlayerVehicle (-1, false)
+                    && player->m_pIntelligence->GetTaskSwim ();
 
-        bool cond = player->m_pIntelligence->GetTaskSwim ();
-
-        pad->DisablePlayerControls = cond;
+        controls.Set (cond);
 
         if (cond) DrainPlayerHealth (player);
     }

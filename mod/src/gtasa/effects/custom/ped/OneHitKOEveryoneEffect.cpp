@@ -36,11 +36,18 @@ public:
     {
         *this->neverHungryCheat = false;
 
-        for (auto &[ped, pedInfo] : pedInfoMap)
+        plugin::Events::pedCtorEvent -= OnPedCreated;
+
+        // Solo los que siguen existiendo y vivos
+        for (CPed *ped : CPools::ms_pPedPool)
         {
-            ped->m_fHealth = pedInfo.previousHealth;
-            ped->m_fArmour = pedInfo.previousArmor;
+            auto it = pedInfoMap.find (ped);
+            if (it == pedInfoMap.end () || !ped->IsAlive ()) continue;
+
+            ped->m_fHealth = it->second.previousHealth;
+            ped->m_fArmour = it->second.previousArmor;
         }
+        pedInfoMap.clear ();
     }
 
     void

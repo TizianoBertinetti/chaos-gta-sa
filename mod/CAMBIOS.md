@@ -25,6 +25,15 @@ Cambios hechos por Tiziano Bertinetti entre septiembre y diciembre de 2026:
 - `pick_winner` desempata al azar, quita el número de la opción del nombre y usa la duración de cada opción
   (`durations`). Cambia la clave de Pusher de `KickClient` a la vigente.
 
+- Los efectos dejan el juego como estaba al terminar o cuando otro los corta: controles (`ControlsLock.h`),
+  clima (`CWeather::ReleaseWeather`), protecciones (`VehicleProtection.h`), gravedad, luces, colisiones,
+  vida, armas y relaciones entre peatones. Los teletransportes falsos no mueven al jugador si no llegaron a empezar.
+- El autoguardado ya no borra las relaciones entre peatones ni apaga los trucos activos (`GameUtil::SaveToFile`).
+- Correcciones en `PedsExplodeWhenRunOver`, `InvertedWeaponDamage`, `DeadlyBullets` (solo el jugador),
+  `IncreaseShootingRate`, `SwapVehiclesOnImpact`, `VehicleOneHitKO`, `DVDScreensaver` y `Buttsbot`.
+- Se sacó código que no se usaba: `SpawnVehicleEffect` (intercambio de vehículos), el desvío de `GTASAsf9.b`,
+  `DisabledForMissionEffect.h` y `hooks/Events.h`.
+
 ## Compilación
 
 - Solo GTA San Andreas: se sacaron las partes de GTA III y Vice City.

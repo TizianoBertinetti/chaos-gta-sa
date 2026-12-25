@@ -2,7 +2,9 @@
 #include "util/GenericUtil.h"
 #include "util/Teleportation.h"
 
+#include <algorithm>
 #include <deque>
+#include <vector>
 
 #include <ePedBones.h>
 
@@ -27,6 +29,48 @@ class ItsRewindTimeEffect : public EffectBase
     unsigned int           currentRewindID   = 0;
     std::deque<RewindData> rewindDataList    = {};
 
+    struct SavedCollision
+    {
+        CPhysical *entity;
+        bool       collidable;
+        bool       canBeCollidedWith;
+    };
+    std::vector<SavedCollision> savedCollisions = {};
+
+    void
+    DisableCollision (CPhysical *entity)
+    {
+        bool known = std::any_of (savedCollisions.begin (),
+                                  savedCollisions.end (),
+                                  [entity] (const SavedCollision &saved)
+                                  { return saved.entity == entity; });
+        if (!known)
+        {
+            savedCollisions.push_back ({ entity, (bool) entity->bCollidable,
+                                         (bool) entity->bCanBeCollidedWith });
+        }
+
+        entity->bCollidable        = false;
+        entity->bCanBeCollidedWith = false;
+    }
+
+    void
+    RestoreCollisions ()
+    {
+        for (auto &saved : savedCollisions)
+        {
+            bool exists
+                = saved.entity == FindPlayerPed ()
+                  || IsVehiclePointerValid ((CVehicle *) saved.entity);
+            if (!exists) continue;
+
+            saved.entity->bCollidable        = saved.collidable;
+            saved.entity->bCanBeCollidedWith = saved.canBeCollidedWith;
+        }
+
+        savedCollisions.clear ();
+    }
+
 public:
     void
     OnStart (EffectInstance *inst) override
@@ -37,6 +81,13 @@ public:
         isTeleportingBack = false;
         currentRewindID   = 0;
         rewindDataList.clear ();
+        savedCollisions.clear ();
+    }
+
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        RestoreCollisions ();
     }
 
     void
@@ -57,25 +108,15 @@ public:
             wait         = inst->Random (1000 * 5, 1000 * 10);
             startStoring = inst->Random (1000, 1000 * 3);
 
-            CPlayerPed *player = FindPlayerPed ();
-            if (player)
-            {
-                player->bCollidable        = true;
-                player->bCanBeCollidedWith = false;
-            }
-
-            CVehicle *vehicle = FindPlayerVehicle (-1, false);
-            if (vehicle)
-            {
-                vehicle->bCollidable        = true;
-                vehicle->bCanBeCollidedWith = false;
-            }
+            RestoreCollisions ();
         }
     }
 
     void
     TeleportToNextLocation ()
     {
+        if (rewindDataList.empty ()) return;
+
         isTeleportingBack = true;
 
         RewindData rewindData = rewindDataList[currentRewindID];
@@ -94,8 +135,7 @@ public:
             CallMethod<0x59AD20, CMatrix *, RwMatrix *> (&vehicle->GetMatrix (),
                                                          &rewindData.matrix);
 
-            vehicle->bCollidable        = false;
-            vehicle->bCanBeCollidedWith = false;
+            DisableCollision (vehicle);
         }
 
         CPlayerPed *player = FindPlayerPed ();
@@ -111,8 +151,7 @@ public:
                 player->m_vecTurnSpeed = rewindData.turnSpeed;
             }
 
-            player->bCollidable        = false;
-            player->bCanBeCollidedWith = false;
+            DisableCollision (player);
         }
 
         currentRewindID += 3;

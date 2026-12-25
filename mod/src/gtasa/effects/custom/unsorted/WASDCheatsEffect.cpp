@@ -143,6 +143,7 @@ namespace
         {
             int weather = inst->Random (0, int (WEATHER_SANDSTORM_DESERT));
             CWeather::ForceWeatherNow (weather);
+            CWeather::ReleaseWeather (); // cambia ahora y despues sigue solo
         },
         [] (EffectInstance *inst)
         {

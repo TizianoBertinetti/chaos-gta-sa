@@ -67,6 +67,10 @@ public:
         {
             HealPlayer (player, damage * 2.0f);
         }
+        else
+        {
+            cb ();
+        }
     }
 };
 

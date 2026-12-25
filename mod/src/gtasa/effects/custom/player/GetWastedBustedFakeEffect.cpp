@@ -1,3 +1,4 @@
+#include "util/ControlsLock.h"
 #include "util/EffectBase.h"
 #include "util/GenericUtil.h"
 #include "util/hooks/HookMacros.h"
@@ -21,6 +22,7 @@ class GetWastedBustedFake : public EffectBase
 {
     FakeEffectType type;
     int            wait = 0;
+    ControlsLock   controls;
 
     static inline bool skipBlipRender{};
 
@@ -41,6 +43,7 @@ public:
         inst->SetIsOneTimeEffect ();
         inst->SetTimerVisible (false);
 
+        wait           = 0;
         skipBlipRender = true;
         std::string msg (type == FakeEffectType::WASTED ? "DEAD" : "BUSTED");
         Command<Commands::CLEAR_SMALL_PRINTS> ();
@@ -77,39 +80,37 @@ public:
         }
     }
 
+    // Aca y no al terminar la espera: otro efecto puede cortar este antes
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        if (CTheScripts::IsPlayerOnAMission ())
+        {
+            Command<eScriptCommands::COMMAND_CLEAR_THIS_PRINT_BIG_NOW> (1);
+        }
+        Command<eScriptCommands::COMMAND_CLEAR_THIS_PRINT_BIG_NOW> (3);
+
+        Command<eScriptCommands::COMMAND_RESTORE_CAMERA> ();
+
+        TheCamera.Fade (FADE_OUT_TIME_FLOAT, 1);
+
+        Command<Commands::SET_EVERYONE_IGNORE_PLAYER> (0, false);
+        Command<Commands::SET_POLICE_IGNORE_PLAYER> (0, false);
+
+        controls.Set (false);
+
+        skipBlipRender = false;
+    }
+
     void
     OnTick (EffectInstance *inst)
     {
-        auto *player = FindPlayerPed ();
-        if (!player) return;
-
-        auto *pad = player->GetPadFromPlayer ();
-        if (!pad) return;
-
-        pad->DisablePlayerControls = true;
+        controls.Set (true);
 
         wait += int (GenericUtil::CalculateTick ());
 
         if (wait >= WAIT_TO_FADE_OUT_START)
         {
-            if (CTheScripts::IsPlayerOnAMission ())
-            {
-                Command<eScriptCommands::COMMAND_CLEAR_THIS_PRINT_BIG_NOW> (1);
-            }
-            Command<eScriptCommands::COMMAND_CLEAR_THIS_PRINT_BIG_NOW> (3);
-
-            Command<eScriptCommands::COMMAND_RESTORE_CAMERA> ();
-
-            TheCamera.Fade (FADE_OUT_TIME_FLOAT, 1);
-
-            Command<Commands::SET_EVERYONE_IGNORE_PLAYER> (0, false);
-            Command<Commands::SET_POLICE_IGNORE_PLAYER> (0, false);
-
-            pad->DisablePlayerControls = false;
-
-            wait           = 0;
-            skipBlipRender = false;
-
             inst->OverrideName (std::string (inst->GetName ()) + "?");
             inst->Disable ();
         }

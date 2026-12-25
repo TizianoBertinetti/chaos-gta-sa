@@ -21,6 +21,7 @@ public:
     OnEnd (EffectInstance *inst) override
     {
         CWeather::ForceWeatherNow (this->oldWeather);
+        CWeather::ReleaseWeather (); // si no, queda fijo
     }
 
     void

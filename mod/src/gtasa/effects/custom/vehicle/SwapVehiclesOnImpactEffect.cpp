@@ -93,7 +93,7 @@ public:
 
         if (otherDriver)
         {
-            if (otherDriver->m_nCreatedBy == 2 && thisDriver != player) return;
+            if (otherDriver->m_nCreatedBy == 2 && otherDriver != player) return;
         }
 
         bool wasPlayerADriver

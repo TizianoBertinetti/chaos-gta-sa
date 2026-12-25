@@ -61,10 +61,6 @@ public:
         GlobalRenderer::Initialise ();
         GameFixes::Initialise ();
 
-        // Custom save-file hook for "Slot 9"
-        HOOK_ARGS (GlobalHooksInstance::Get (), Hooked_OpenFile,
-                   FILE * (const char *, const char *), 0x5D0D66);
-
         // Make sure to disable effects / delete autosave when starting a new
         // game
         HOOK (GlobalHooksInstance::Get (), Hooked_CTheScripts_Load,
@@ -205,16 +201,15 @@ private:
 
         if (hasParachute) return;
 
-        std::vector<std::string> anims = {
+        static constexpr const char *anims[] = {
             "FALL_SKYDIVE",       "FALL_SKYDIVE_L", "FALL_SKYDIVE_R",
             "FALL_SKYDIVE_ACCEL", "PARA_OPEN",      "PARA_FLOAT",
             "PARA_DECEL",         "PARA_STEERL",    "PARA_STEERR",
         };
 
-        for (std::string anim : anims)
+        for (const char *anim : anims)
         {
-            if (RpAnimBlendClumpGetAssociation (player->m_pRwClump,
-                                                anim.c_str ()))
+            if (RpAnimBlendClumpGetAssociation (player->m_pRwClump, anim))
             {
                 player->m_pIntelligence->ClearTasks (true, false);
                 break;
@@ -226,23 +221,6 @@ private:
     TryLoadAutoSave ()
     {
         GameUtil::LoadFromFile ("chaos_mod\\chaos_autosave.b");
-    }
-
-    static FILE *
-    Hooked_OpenFile (auto &&cb, const char *&path, const char *mode)
-    {
-        std::string s_path (path), save_path = "GTASAsf9.b";
-
-        size_t start_pos = s_path.find (save_path);
-        if (start_pos != std::string::npos)
-        {
-            s_path.replace (start_pos, save_path.length (),
-                            GameUtil::GetLoadFileName ().c_str ());
-        }
-
-        path = s_path.c_str ();
-
-        return cb ();
     }
 
     static unsigned int

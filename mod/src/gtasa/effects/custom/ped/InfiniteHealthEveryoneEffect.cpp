@@ -1,10 +1,19 @@
 #include "util/CPedDamageResponseCalculator.h"
 #include "util/EffectBase.h"
+#include "util/VehicleProtection.h"
 #include "util/hooks/HookMacros.h"
 
 class InfiniteHealthEveryoneEffect : public EffectBase
 {
+    VehicleProtection protection;
+
 public:
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        protection.Restore ();
+    }
+
     void
     OnStart (EffectInstance *inst) override
     {
@@ -29,12 +38,7 @@ public:
         {
             if (!vehicle || !vehicle->m_pDriver) continue;
 
-            vehicle->bInvulnerable   = true;
-            vehicle->bBulletProof    = true;
-            vehicle->bCollisionProof = true;
-            vehicle->bExplosionProof = true;
-            vehicle->bFireProof      = true;
-            vehicle->bMeleeProof     = true;
+            protection.Protect (vehicle);
         }
     }
 

@@ -56,7 +56,11 @@ public:
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
 
-        player->m_fHealth = std::min (gainedMoney, player->m_fMaxHealth);
+        // En cero ya esta muerto o acaba de reaparecer
+        if (gainedMoney > 0.0f)
+        {
+            player->m_fHealth = std::min (gainedMoney, player->m_fMaxHealth);
+        }
 
         CPlayerInfo *playerInfo = player->GetPlayerInfoForThisPlayerPed ();
 
@@ -72,6 +76,12 @@ public:
 
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
+
+        // Reaparecio en el hospital: la plata vuelve a ser su vida
+        if (gainedMoney <= 0.0f && player->IsAlive ())
+        {
+            gainedMoney = player->m_fHealth;
+        }
 
         CPlayerInfo *playerInfo = player->GetPlayerInfoForThisPlayerPed ();
 

@@ -103,6 +103,12 @@ public:
                 ped->bRenderPedInCar = true;
             }
         }
+
+        for (auto *vehicle : CPools::ms_pVehiclePool)
+        {
+            if (IsPoliceModel (vehicle->m_nModelIndex))
+                vehicle->m_nOverrideLights = 0;
+        }
     }
 
     void

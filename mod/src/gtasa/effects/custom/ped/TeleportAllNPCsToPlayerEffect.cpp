@@ -7,16 +7,7 @@ public:
     CanActivate () override
     {
         CPlayerPed *player = FindPlayerPed ();
-        if (!player || player->m_nAreaCode) return false;
-
-        for (CPed *ped : CPools::ms_pPedPool)
-        {
-            if (!ped || ped->IsPlayer ()) continue;
-
-            if (ped->m_fHealth > 0.0f) return true;
-        }
-
-        return true;
+        return player && !player->m_nAreaCode;
     }
 
     void

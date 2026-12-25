@@ -14,8 +14,10 @@ public:
     void
     OnStart (EffectInstance *inst) override
     {
-        x          = inst->Random (0.0f, SCREEN_WIDTH - SCREEN_COORD (400.0f));
-        y          = inst->Random (0.0f, SCREEN_HEIGHT - SCREEN_COORD (400.0f));
+        // Sin escalar: al dibujar se vuelven a pasar por SCREEN_COORD
+        float unit = SCREEN_COORD (1.0f);
+        x          = inst->Random (0.0f, SCREEN_WIDTH / unit - 400.0f);
+        y          = inst->Random (0.0f, SCREEN_HEIGHT / unit - 400.0f);
         goingRight = false;
         goingDown  = false;
 

@@ -24,6 +24,12 @@ public:
     }
 
     void
+    OnEnd (EffectInstance *inst) override
+    {
+        CWeather::ReleaseWeather ();
+    }
+
+    void
     OnTick (EffectInstance *inst) override
     {
         CClock::ms_nGameClockHours   = this->hours;

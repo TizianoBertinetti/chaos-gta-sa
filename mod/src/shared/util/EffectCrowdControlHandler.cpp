@@ -63,10 +63,9 @@ EffectCrowdControlHandler::HandleOnEffectIncompatibility (
             SendRetry ();
             return false;
         }
-
-        SendSucceeded ();
     }
 
+    // La respuesta de exito la manda HandleOnEffectActivated
     return true;
 }
 

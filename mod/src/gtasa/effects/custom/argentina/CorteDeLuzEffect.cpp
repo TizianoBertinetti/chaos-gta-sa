@@ -23,6 +23,8 @@ public:
         CClock::ms_nGameClockHours   = hours;
         CClock::ms_nGameClockMinutes = minutes;
         CClock::ms_nGameClockSeconds = 0;
+
+        CWeather::ReleaseWeather ();
     }
 
     void

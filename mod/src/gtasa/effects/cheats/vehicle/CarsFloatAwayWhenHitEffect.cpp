@@ -26,10 +26,10 @@ public:
     {
         applyCollisionEvent -= ApplyCollision;
 
-        CVehicle *playerVehicle = FindPlayerVehicle (-1, false);
-        if (!playerVehicle) return;
-
-        playerVehicle->bApplyGravity = true;
+        for (CVehicle *vehicle : CPools::ms_pVehiclePool)
+        {
+            vehicle->bApplyGravity = true;
+        }
     }
 
     static void

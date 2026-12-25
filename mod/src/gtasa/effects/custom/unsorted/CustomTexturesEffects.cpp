@@ -24,11 +24,24 @@ public:
     {
         SetImageFile ();
 
-        image        = nullptr;
+        ReleaseImage ();
         loadAttempts = 0;
 
         HOOK_ARGS (inst, Hooked_D3D9_SetRasterStage,
                    signed int (RwRaster *, int), 0x7FDFDA, 0x4CA8C4, 0x4CA9A6);
+    }
+
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        ReleaseImage ();
+    }
+
+    static void
+    ReleaseImage ()
+    {
+        if (image) image->Release ();
+        image = nullptr;
     }
 
     void

@@ -431,14 +431,19 @@ EffectDrawHandler::Tick ()
     if (!Globals::enabledEffects["screensaver_hud"] || CONFIG_CC_ENABLED)
         return;
 
-    for (auto &effect : EffectHandler::GetActiveEffects ())
+    auto addMissing = [] (auto &effects)
     {
-        std::string name (effect.GetName ());
-        if (!positions.contains (name))
+        for (auto &effect : effects)
         {
-            positions[name] = CreateHUDElement (&effect);
+            std::string name (effect.GetName ());
+            if (!positions.contains (name))
+            {
+                positions[name] = CreateHUDElement (&effect);
+            }
         }
-    }
+    };
+    addMissing (EffectHandler::GetActiveEffects ());
+    addMissing (EffectHandler::GetOneTimeEffects ());
 
     float tick = GenericUtil::CalculateTick (0.2f);
 

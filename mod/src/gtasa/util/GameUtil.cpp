@@ -1,43 +1,5 @@
 #include "GameUtil.h"
 
-CPedAcquaintance *
-GameUtil::GetPedTypeAcquaintances (int PedType)
-{
-    return plugin::CallAndReturn<CPedAcquaintance *, 0x6089B0> (PedType);
-}
-
-void
-GameUtil::BackupAcquaintances ()
-{
-    SaveAcquaintances (backupAcquaintances);
-}
-
-void
-GameUtil::RestoreSavedAcquaintances ()
-{
-    LoadAcquaintances (backupAcquaintances);
-}
-
-void
-GameUtil::SaveAcquaintances (CPedAcquaintance *acquaintances)
-{
-    for (int i = 0; i < 32; i++)
-    {
-        memcpy (&acquaintances[i], GetPedTypeAcquaintances (i),
-                sizeof (CPedAcquaintance));
-    }
-}
-
-void
-GameUtil::LoadAcquaintances (CPedAcquaintance *acquaintances)
-{
-    for (int i = 0; i < 32; i++)
-    {
-        memcpy (GetPedTypeAcquaintances (i), &acquaintances[i],
-                sizeof (CPedAcquaintance));
-    }
-}
-
 void
 GameUtil::DeleteAutoSave ()
 {
@@ -60,14 +22,13 @@ GameUtil::SaveToFile (std::string fileName)
     std::filesystem::create_directories (p.parent_path ());
 
     // Temporarily disable cheats and certain effects so they don't get saved
-    for (int i = 0; i < 92; i++)
+    constexpr int CHEATS = 92;
+    bool          activeCheats[CHEATS];
+    for (int i = 0; i < CHEATS; i++)
     {
+        activeCheats[i]            = CCheat::m_aCheatsActive[i];
         CCheat::m_aCheatsActive[i] = false;
     }
-
-    CPedAcquaintance temp_acquaintances[32];
-    SaveAcquaintances (temp_acquaintances);
-    RestoreSavedAcquaintances ();
 
     // Ensure player has at least 1.0f health
     CPlayerPed *player = FindPlayerPed ();
@@ -75,7 +36,10 @@ GameUtil::SaveToFile (std::string fileName)
 
     CGenericGameStorage::GenericSave (0);
 
-    LoadAcquaintances (temp_acquaintances);
+    for (int i = 0; i < CHEATS; i++)
+    {
+        CCheat::m_aCheatsActive[i] = activeCheats[i];
+    }
 }
 
 bool
@@ -102,12 +66,6 @@ GameUtil::LoadFromFile (std::string fileName)
     }
 
     return false;
-}
-
-std::string
-GameUtil::GetLoadFileName ()
-{
-    return loadFilePath;
 }
 
 void

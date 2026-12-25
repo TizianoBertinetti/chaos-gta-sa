@@ -11,6 +11,7 @@ class GunGameEffect : public EffectBase
     int                                      wait          = 0;
     bool                                     weaponsStored = false;
     std::vector<std::pair<eWeaponType, int>> storedWeapons = {};
+    eWeaponType originalWeapon = WEAPONTYPE_UNARMED;
 
     static inline std::vector<eWeaponType> weapons = {
         // Handguns
@@ -46,7 +47,8 @@ public:
         wait          = 0;
         weaponsStored = false;
         storedWeapons.clear ();
-        activeWeapon = WEAPONTYPE_UNARMED;
+        activeWeapon   = WEAPONTYPE_UNARMED;
+        originalWeapon = WEAPONTYPE_UNARMED;
 
         HOOK_METHOD_ARGS (inst, Hooked_CPedDamageResponseCalculator_WillKillPed,
                           void (CPedDamageResponseCalculator *, CPed *, void *,
@@ -76,7 +78,7 @@ public:
             GivePlayerWeapon (type, ammo);
         }
 
-        player->SetCurrentWeapon (activeWeapon);
+        player->SetCurrentWeapon (originalWeapon);
     }
 
     void
@@ -89,8 +91,9 @@ public:
 
         if (!weaponsStored)
         {
-            activeWeapon
+            originalWeapon
                 = player->m_aWeapons[player->m_nSelectedWepSlot].m_eWeaponType;
+            activeWeapon = originalWeapon;
 
             for (CWeapon weapon : player->m_aWeapons)
             {

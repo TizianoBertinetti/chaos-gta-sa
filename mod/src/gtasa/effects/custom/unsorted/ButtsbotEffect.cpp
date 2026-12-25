@@ -7,7 +7,7 @@
 
 class ButtsbotEffect : public EffectBase
 {
-    static inline std::map<char *, std::string> buttMap = {};
+    static inline std::map<std::string, std::string> buttMap = {};
 
     static inline EffectInstance *instance = nullptr;
 
@@ -116,24 +116,18 @@ public:
         return word;
     }
 
-    static int
-    GetRandomVectorPosition (std::vector<std::string> strings,
-                             std::set<int>            exclude)
+    // ~ strings are used for input replacements and other stuff (e.g.
+    // ~k~~GO_BACK~ which would be replaced into "RETURN" or similar)
+    static std::vector<int>
+    GetReplaceablePositions (const std::vector<std::string> &strings)
     {
-        int random = instance->Random (0, (int) strings.size () - 1);
-
-        // ~ strings are used for input replacements and other stuff (e.g.
-        // ~k~~GO_BACK~ which would be replaced into "RETURN" or similar)
-        if (strings[random].find_first_of ("~") != std::string::npos)
+        std::vector<int> positions;
+        for (int i = 0; i < (int) strings.size (); i++)
         {
-            exclude.insert (random);
-
-            return GetRandomVectorPosition (strings, exclude);
+            if (strings[i].find ('~') == std::string::npos)
+                positions.push_back (i);
         }
-
-        return exclude.contains (random)
-                   ? GetRandomVectorPosition (strings, exclude)
-                   : random;
+        return positions;
     }
 
     static char *
@@ -155,14 +149,15 @@ public:
             int buttFrequency
                 = (int) std::ceil (splitText.size () / GetButtFrequency ());
 
-            std::set<int> exclude = {};
-            for (int i = 0; i < buttFrequency; i++)
+            std::vector<int> positions = GetReplaceablePositions (splitText);
+            for (int i = 0; i < buttFrequency && !positions.empty (); i++)
             {
-                int random = GetRandomVectorPosition (splitText, exclude);
+                int pick = instance->Random (0, (int) positions.size () - 1);
 
-                splitText[random] = ReplaceWithButt (splitText[random]);
+                std::string &word = splitText[positions[pick]];
+                word              = ReplaceWithButt (word);
 
-                exclude.insert (random);
+                positions.erase (positions.begin () + pick);
             }
         }
 

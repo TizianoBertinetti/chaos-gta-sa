@@ -166,31 +166,8 @@ class PassCurrentMissionEffect : public EffectBase
 
 public:
     bool
-    IsCatalinaMissionSelector ()
-    {
-        for (auto i = CTheScripts::pActiveScripts; i; i = i->m_pNext)
-        {
-            if (i->m_bIsMission && i->m_bIsActive && !i->m_bIsExternal)
-            {
-                std::string missionName
-                    = GenericUtil::ToUpper (std::string (i->m_szName));
-
-                // Catalina "go to mission" missions
-                if (missionName == "CATALIN")
-                {
-                    return false;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    bool
     CanActivate () override
     {
-        if (IsCatalinaMissionSelector ()) return false;
-
         return CTheScripts::IsPlayerOnAMission ();
     }
 
@@ -224,12 +201,6 @@ public:
 
         if (triedPassingMission || CCutsceneMgr::ms_running
             || TheCamera.m_bWideScreenOn)
-        {
-            inst->ResetTimer ();
-            return;
-        }
-
-        if (IsCatalinaMissionSelector ())
         {
             inst->ResetTimer ();
             return;

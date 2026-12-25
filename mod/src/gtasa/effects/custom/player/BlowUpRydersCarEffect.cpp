@@ -46,6 +46,9 @@ public:
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
 
+        // Se corto antes de empezar: no hay desafio que perder
+        if (!teleported) return;
+
         CPad *pad = player->GetPadFromPlayer ();
         if (pad) pad->bDisablePlayerCycleWeapon = false;
 

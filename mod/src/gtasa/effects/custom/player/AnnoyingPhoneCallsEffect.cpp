@@ -74,6 +74,9 @@ public:
         currentDialogue = inst->Random (0, 10000) % dialogues.size ();
         currentPhrase   = 0;
 
+        pickupPhoneTimer = 0;
+        isAudioPlaying   = false;
+
         auto [str, id] = dialogues[currentDialogue][currentPhrase];
         Command<Commands::LOAD_MISSION_AUDIO> (1, id);
         Command<Commands::LOAD_MISSION_AUDIO> (3, 23000); // mobile ring-ring
@@ -82,8 +85,16 @@ public:
     void
     OnEnd (EffectInstance *inst)
     {
+        if (isAudioPlaying)
+        {
+            auto [subtitle, id] = dialogues[currentDialogue][currentPhrase];
+            Command<Commands::CLEAR_THIS_PRINT> (subtitle.c_str ());
+        }
+        Command<Commands::CLEAR_MISSION_AUDIO> (1);
+        Command<Commands::CLEAR_MISSION_AUDIO> (3);
+
         auto *player = FindPlayerPed ();
-        Command<Commands::TASK_USE_MOBILE_PHONE> (player, false);
+        if (player) Command<Commands::TASK_USE_MOBILE_PHONE> (player, false);
     }
 
     bool

@@ -58,7 +58,7 @@ public:
     static bool
     Hooked_CEventDamage_AffectsPed (auto &&cb)
     {
-        return !hasRunOverPed || cb ();
+        return !hasRunOverPed && cb ();
     }
 };
 

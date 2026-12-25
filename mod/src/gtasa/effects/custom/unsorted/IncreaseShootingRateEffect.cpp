@@ -17,6 +17,8 @@ union UInt2Float
 
 class IncreaseShootingRateEffect : public EffectBase
 {
+    // Por posicion en aWeaponInfo: cada nivel de habilidad de un arma tiene la
+    // suya, con el mismo modelo
     std::map<int, std::pair<float, unsigned int>> defaultAnimTime;
     std::map<int, std::pair<float, unsigned int>> animTime;
 
@@ -24,6 +26,9 @@ public:
     void
     OnStart (EffectInstance *inst) override
     {
+        defaultAnimTime.clear ();
+        animTime.clear ();
+
         for (int i = 0; i < MAX_WEAPON_INFOS; i++)
         {
             CWeaponInfo *p        = aWeaponInfo + i;
@@ -32,9 +37,8 @@ public:
                 = std::find (weaponsId.cbegin (), weaponsId.cend (), modelId1);
             if (it != weaponsId.cend ())
             {
-                defaultAnimTime.emplace (modelId1,
-                                         std::make_pair (p->m_fAnimLoopEnd,
-                                                         p->m_nAnimLoop2End));
+                defaultAnimTime.emplace (i, std::make_pair (p->m_fAnimLoopEnd,
+                                                            p->m_nAnimLoop2End));
 
                 float mult1 = (modelId1 != MODEL_TEC9) ? 0.75f : 0.955f;
                 float anim1 = p->m_fAnimLoopEnd * mult1;
@@ -44,7 +48,7 @@ public:
                 float mult2 = (modelId1 != MODEL_TEC9) ? 0.75f : 0.785f;
                 uni.f *= mult2;
 
-                animTime.emplace (modelId1, std::make_pair (anim1, uni.ui));
+                animTime.emplace (i, std::make_pair (anim1, uni.ui));
             }
         }
     }
@@ -54,10 +58,9 @@ public:
     {
         for (int i = 0; i < MAX_WEAPON_INFOS; i++)
         {
-            CWeaponInfo *p        = aWeaponInfo + i;
-            int          modelId1 = p->m_nModelId;
+            CWeaponInfo *p = aWeaponInfo + i;
 
-            auto it = animTime.find (modelId1);
+            auto it = animTime.find (i);
             if (it != animTime.cend ())
             {
                 auto [anim1, anim2] = it->second;
@@ -72,10 +75,9 @@ public:
     {
         for (int i = 0; i < MAX_WEAPON_INFOS; i++)
         {
-            CWeaponInfo *p        = aWeaponInfo + i;
-            int          modelId1 = p->m_nModelId;
+            CWeaponInfo *p = aWeaponInfo + i;
 
-            auto it = defaultAnimTime.find (modelId1);
+            auto it = defaultAnimTime.find (i);
             if (it != defaultAnimTime.cend ())
             {
                 auto [anim1, anim2] = it->second;

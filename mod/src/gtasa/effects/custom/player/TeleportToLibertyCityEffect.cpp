@@ -35,6 +35,9 @@ public:
     void
     OnEnd (EffectInstance *inst) override
     {
+        // Nunca se hizo el viaje de ida: no hay a donde volver
+        if (!hasTeleported) return;
+
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
 

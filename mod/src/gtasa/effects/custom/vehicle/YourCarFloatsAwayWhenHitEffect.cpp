@@ -15,13 +15,15 @@ class YourCarFloatsAwayWhenHitEffect : public EffectBase
         void (CPhysical *, CPhysical *, int, float *, int)>
         applyCollisionEvent;
 
-    static inline bool collisionHappened = false;
+    static inline bool      collisionHappened = false;
+    static inline CVehicle *floatingVehicle   = nullptr;
 
 public:
     void
     OnStart (EffectInstance *inst) override
     {
         collisionHappened = false;
+        floatingVehicle   = nullptr;
 
         applyCollisionEvent += ApplyCollision;
     }
@@ -31,10 +33,12 @@ public:
     {
         applyCollisionEvent -= ApplyCollision;
 
-        CVehicle *playerVehicle = FindPlayerVehicle (-1, false);
-        if (!playerVehicle) return;
-
-        playerVehicle->bApplyGravity = true;
+        // El que choco, aunque el jugador ya se haya bajado
+        if (floatingVehicle && IsVehiclePointerValid (floatingVehicle))
+        {
+            floatingVehicle->bApplyGravity = true;
+        }
+        floatingVehicle = nullptr;
     }
 
     void
@@ -67,6 +71,7 @@ public:
         {
             playerVehicle->bApplyGravity = false;
             collisionHappened            = true;
+            floatingVehicle              = playerVehicle;
         }
     }
 };

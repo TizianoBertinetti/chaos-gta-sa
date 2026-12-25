@@ -27,9 +27,6 @@
 
 class GameUtil
 {
-    static inline CPedAcquaintance backupAcquaintances[32];
-
-    static inline std::string loadFilePath;
     static inline char       *gamePath = reinterpret_cast<char *> (0xC92368);
 
 public:
@@ -49,16 +46,9 @@ public:
             3511,  3512,  3517,  3898,  9019, 9034, 9035, 16060, 16061, 18268,
             18269, 18270, 18271, 18272, 18273 };
 
-    static CPedAcquaintance *GetPedTypeAcquaintances (int pedType);
-    static void              BackupAcquaintances ();
-    static void              RestoreSavedAcquaintances ();
-    static void SaveAcquaintances (CPedAcquaintance *acquaintances);
-    static void LoadAcquaintances (CPedAcquaintance *acquaintances);
-
     static void        DeleteAutoSave ();
     static void        SaveToFile (std::string fileName);
     static bool        LoadFromFile (std::string fileName);
-    static std::string GetLoadFileName ();
 
     static void SetVehiclesToRealPhysics ();
     static int  GetRealMissionsPassed ();

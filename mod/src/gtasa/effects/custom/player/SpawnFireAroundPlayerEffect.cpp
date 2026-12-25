@@ -29,6 +29,14 @@ public:
     }
 
     void
+    OnStart (EffectInstance *inst) override
+    {
+        spawnFireTimer = 0;
+        ignitePedTimer = 0;
+        fireCoords.clear ();
+    }
+
+    void
     OnTick (EffectInstance *inst) override
     {
         CPlayerPed *player = FindPlayerPed ();
@@ -51,10 +59,12 @@ public:
 
         if (ignitePedTimer >= IGNITE_PED_CHECK_TIME)
         {
+            // Los apagados siguen ocupando su lugar en gFireManager
+            std::erase_if (fireCoords, [] (CFire *fire)
+                           { return !fire || !fire->m_nFlags.bActive; });
+
             for (auto *fire : fireCoords)
             {
-                if (!fire) continue;
-
                 for (CPed *ped : CPools::ms_pPedPool)
                 {
                     if (pointInRadius (ped->GetPosition (), fire->m_vecPosition,

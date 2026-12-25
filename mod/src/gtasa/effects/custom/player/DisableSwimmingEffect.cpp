@@ -1,22 +1,27 @@
 // Effect created by gromcheck
 
+#include "util/ControlsLock.h"
 #include "util/EffectBase.h"
 
 class DisableSwimmingEffect : public EffectBase
 {
+    ControlsLock controls;
+
 public:
+    void
+    OnEnd (EffectInstance *inst) override
+    {
+        controls.Set (false);
+    }
+
     void
     OnTick (EffectInstance *inst) override
     {
         CPlayerPed *player = FindPlayerPed ();
-        if (!player || FindPlayerVehicle (-1, false)) return;
+        if (!player) return;
 
-        CPad *pad = player->GetPadFromPlayer ();
-        if (!pad) return;
-
-        bool cond = player->m_pIntelligence->GetTaskSwim ();
-
-        pad->DisablePlayerControls = cond;
+        controls.Set (!FindPlayerVehicle (-1, false)
+                      && player->m_pIntelligence->GetTaskSwim ());
     }
 };
 

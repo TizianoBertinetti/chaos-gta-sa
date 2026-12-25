@@ -11,6 +11,7 @@ class RandomizePlayerStatsEffect : public Base
 {
     std::vector<eStats>                   stats;
     std::vector<std::pair<eStats, float>> currentStats;
+    int                                   previousMaxHealth = 0;
 
 public:
     RandomizePlayerStatsEffect (stat_list playerStats) : stats (playerStats) {}
@@ -18,6 +19,8 @@ public:
     void
     OnStart (EffectInstance *inst) override
     {
+        currentStats.clear ();
+        previousMaxHealth = 0;
         currentStats.reserve (stats.size ());
         for (auto stat : stats)
         {
@@ -55,6 +58,13 @@ public:
                 CStats::SetStatValue (stat, value);
             }
 
+            CPlayerPed *player = FindPlayerPed ();
+            if (player && previousMaxHealth > 0)
+            {
+                player->GetPlayerInfoForThisPlayerPed ()->m_nMaxHealth
+                    = previousMaxHealth;
+            }
+
             GameUtil::RebuildPlayer ();
         }
     }
@@ -72,6 +82,7 @@ public:
         CPlayerInfo *playerInfo = player->GetPlayerInfoForThisPlayerPed ();
         if (!playerInfo) return;
 
+        previousMaxHealth        = playerInfo->m_nMaxHealth;
         playerInfo->m_nMaxHealth = actualHealth;
     }
 };

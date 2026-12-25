@@ -77,7 +77,8 @@ public:
                                        CPedDamageResponseCalculator *thisCalc,
                                        CPed *ped, uint8_t *data)
     {
-        if (ped != FindPlayerPed ()
+        CPlayerPed *player = FindPlayerPed ();
+        if (player && thisCalc->m_pDamager == player && ped != player
             && thisCalc->m_weaponType >= WEAPONTYPE_PISTOL
             && thisCalc->m_weaponType <= WEAPONTYPE_SNIPERRIFLE)
         {

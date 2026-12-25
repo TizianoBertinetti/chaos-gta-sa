@@ -53,7 +53,9 @@ public:
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
 
-        if (!reachedMarker)
+        // Solo si se acabo el tiempo: tambien se llega aca cuando otro efecto
+        // lo reemplaza o empieza una partida nueva
+        if (!reachedMarker && inst->GetEffectRemaining () < 0)
         {
             nlohmann::json json;
 

@@ -4,7 +4,8 @@
 
 class VehicleOneHitKOEffect : public EffectBase
 {
-    static inline std::map<CVehicle *, float> vehicleHealthMap = {};
+    // Por referencia del pool: las direcciones se reusan
+    static inline std::map<int, float> vehicleHealthMap = {};
 
 public:
     void
@@ -21,15 +22,17 @@ public:
 
         for (auto vehicle : CPools::ms_pVehiclePool)
         {
-            if (!vehicleHealthMap.contains (vehicle)
+            int ref = CPools::GetVehicleRef (vehicle);
+
+            if (!vehicleHealthMap.contains (ref)
                 && vehicle->m_nStatus != STATUS_WRECKED
                 && vehicle->CanBeDriven () && vehicle->m_fHealth > 0.0f)
             {
-                vehicleHealthMap[vehicle] = vehicle->m_fHealth;
+                vehicleHealthMap[ref] = vehicle->m_fHealth;
             }
 
-            if (vehicleHealthMap.contains (vehicle)
-                && vehicle->m_fHealth < vehicleHealthMap[vehicle])
+            if (vehicleHealthMap.contains (ref)
+                && vehicle->m_fHealth < vehicleHealthMap[ref])
             {
                 if (shouldExplode)
                 {
@@ -41,7 +44,7 @@ public:
                     vehicle->m_fHealth = 0.0f;
                 }
 
-                vehicleHealthMap.erase (vehicle);
+                vehicleHealthMap.erase (ref);
             }
         }
     }

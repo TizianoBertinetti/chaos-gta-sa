@@ -9,6 +9,9 @@ class FlowerPowerEffect : public EffectBase
 {
     std::vector<std::pair<eWeaponType, int>> storedWeapons = {};
 
+    bool previousFirstPerson = false;
+    int  previousCombos      = 0;
+
 public:
     bool
     CanActivate () override
@@ -21,6 +24,10 @@ public:
     {
         HOOK_METHOD_ARGS (inst, Hooked_CTaskSimpleFight__FightStrike,
                           void (void *, CPed *, CVector *), 0x629EED);
+
+        CWeaponInfo *info = CWeaponInfo::GetWeaponInfo (WEAPONTYPE_FLOWERS, 1);
+        previousFirstPerson = info->m_nFlags.b1stPerson;
+        previousCombos      = info->m_nNumCombos;
 
         storedWeapons.clear ();
 
@@ -43,8 +50,8 @@ public:
     OnEnd (EffectInstance *inst) override
     {
         CWeaponInfo *info = CWeaponInfo::GetWeaponInfo (WEAPONTYPE_FLOWERS, 1);
-        info->m_nFlags.b1stPerson = true;
-        info->m_nNumCombos        = 14;
+        info->m_nFlags.b1stPerson = previousFirstPerson;
+        info->m_nNumCombos        = previousCombos;
 
         CPlayerPed *player = FindPlayerPed ();
         if (!player) return;
