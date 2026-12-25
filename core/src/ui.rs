@@ -490,7 +490,7 @@ impl ChaosApp {
                     ui,
                     match game {
                         Game::Sa => "El mod (TrilogyChaosMod.SA.asi) se conecta solo a esta app cuando el Chaos está iniciado y el juego abierto. El puerto tiene que coincidir con Chaos.GUIWebsocketPort del .toml del mod. Cerrá la KickChaosGUI y el Chaos de Streamer Hub: usan el mismo puerto.",
-                        Game::Rdr2 => "La app se conecta sola al mod (ChaosMod.asi, versión para Streamer Hub) cuando el Chaos está iniciado y el juego abierto, y el mod se prende solo: no hace falta F7. El puerto tiene que coincidir con «port» de ChaosMod/config.json.",
+                        Game::Rdr2 => "La app se conecta sola al mod (ChaosMod.asi, la edición que viene en el ZIP) cuando el Chaos está iniciado y el juego abierto, y el mod se prende solo: no hace falta F7. El puerto tiene que coincidir con «port» de ChaosMod/config.json.",
                     },
                 );
             });
