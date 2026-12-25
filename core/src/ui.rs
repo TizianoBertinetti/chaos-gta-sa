@@ -953,12 +953,16 @@ impl ChaosApp {
                 ui.label(RichText::new("Se va a poner Kick.ChatroomId = 0 en el archivo. Así el mod no se conecta a Kick y la app cuenta los votos de todas las plataformas.").color(t().warn));
                 ui.horizontal(|ui| {
                     if ui.add(egui::Button::new("Cambiar el archivo").fill(t().err)).clicked() {
-                        if write_mod_values(std::path::Path::new(&path), &[("ChatroomId", "0".to_string())]) {
+                        let saved = write_mod_values(std::path::Path::new(&path), &[("ChatroomId", "0".to_string())]);
+                        if saved {
                             self.service.log(true, "ChatroomId del mod puesto en 0. Reiniciá el juego.");
                         }
                         self.sa.confirm_fix = false;
                         self.sa.status = None;
                         self.reload_mod_files();
+                        if !saved {
+                            self.sa.status = Some((false, "No se pudo guardar el archivo. Fijate que no sea de solo lectura.".to_string()));
+                        }
                     }
                     if ui.button("No").clicked() {
                         self.sa.confirm_fix = false;
